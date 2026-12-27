@@ -1,0 +1,519 @@
+% ============================================================
+%  PLATFORM OYUNU - KISA OYUN TASARIM DÖKÜMANI (VİZE SÜRÜMÜ)
+%  Derleme: pdflatex veya xelatex (iki kez çalıştırın)
+%  Gri [köşeli] yerler elle doldurulacak alanlardır; teslimden önce hepsini silin.
+% ============================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[turkish]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{needspace}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+
+\definecolor{anarenk}{HTML}{2E5E9E}
+\hypersetup{colorlinks=true,linkcolor=anarenk,urlcolor=anarenk}
+\titleformat{\section}{\Large\bfseries\color{anarenk}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
+
+% ---------- BURAYI DOLDURUN ----------
+\newcommand{\oyunadi}{Tilkinin Üç Diyarı}
+\newcommand{\ogrenciadi}{Feruza Annaberdiyeva}
+\newcommand{\ogrencino}{86220067}
+\newcommand{\dersadi}{Oyun Programlama}
+\newcommand{\okul}{İstanbul Medipol Üniversitesi}
+
+\pagestyle{fancy}
+\setlength{\headheight}{14pt}
+\fancyhf{}
+\lhead{\oyunadi}
+\rhead{\ogrenciadi}
+\cfoot{\thepage}
+
+\newcommand{\doldur}[1]{\textcolor{gray}{\textit{[#1]}}}
+
+% Görsel ekleme: dosyayı .tex ile aynı klasöre koyun, tam adını yazın (ör. ekran1.png)
+\newcommand{\gorsel}[2]{%
+  \begin{figure}[htbp]\centering
+  \IfFileExists{#1}{\includegraphics[width=0.85\textwidth]{#1}}%
+    {\fbox{\parbox[c][4cm][c]{0.8\textwidth}{\centering\doldur{\detokenize{#1} dosyasını ekleyin}}}}%
+  \caption{#2}
+  \end{figure}}
+
+\newcommand{\gorselw}[3]{%
+  \begin{figure}[htbp]\centering
+  \IfFileExists{#1}{\includegraphics[width=#3\textwidth]{#1}}%
+    {\fbox{\parbox[c][3cm][c]{0.8\textwidth}{\centering\doldur{\detokenize{#1} dosyasını ekleyin}}}}%
+  \caption{#2}
+  \end{figure}}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\begin{document}
+
+% ---------- BAŞLIK ----------
+{\centering
+{\Huge\bfseries\color{anarenk} \oyunadi \par}
+\vspace{0.2cm}
+{\Large Oyun Tasarım Dökümanı -- Vize \par}
+\vspace{0.2cm}
+{\large \ogrenciadi\ (\ogrencino) \quad|\quad \dersadi \quad|\quad \okul \par}
+\vspace{0.1cm}
+{\normalsize Godot 4.7 \quad|\quad \today \par}}
+\vspace{0.5cm}
+
+% ============================================================
+\section{Oyun Özeti}
+\textbf{Oyunun fikri:} Oyuncu, boynunda kırmızı atkı taşıyan küçük bir tilkiyi yönetir.
+Gökyüzü ovalarından çöle, oradan sonbahar ormanına uzanan üç diyarda koşar, zıplar, jeton toplar
+ve eski tuzaklarla kozalak fırlatan Bekçi Kurtlardan kaçar; kurtların üstüne zıplayarak onları etkisiz hale getirebilir.
+Amaç, üç kalbini (her kalp iki vuruşluk, toplam altı vuruş hakkı) kaybetmeden her seviyenin sonundaki kapıya ulaşmaktır.
+Oyun bir başlık menüsü ve dört slaytlık hikâye ile açılır. İkinci ve üçüncü seviyede yol çatallanır: alçak yol dikenli çukurdan,
+yüksek yol tek yönlü platformlardan geçer. Yolda jeton gibi duran bir can kalbi, bir tam kalbi geri verir.
+Son kapıdan geçince Kızıl'ın yuvasına kavuştuğunu gösteren bir bitiş videosu oynar; oyun ana menüye döner.
+
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Tür & 2D Platform (tuzak ve hassas zıplama ağırlıklı) \\
+Kamera & Yandan görünüm \\
+Sanat stili & Pixel art; Kenney hazır varlık paketi ile yapay zekâ ile üretilmiş pixel art varlıklar \\
+Hedef oyun süresi & Yaklaşık 5--8 dakika \\
+\bottomrule
+\end{tabularx}
+
+% ============================================================
+\section{Hikaye ve Bağlam}\label{sec:hikaye}
+
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Oyunun çalışma adı (geçici) & ``Tilkinin Üç Diyarı'' \\
+Ana karakterin adı & Kızıl \\
+Karakter kim? & Kızıl, boynunda kırmızı atkı taşıyan küçük ve çevik bir tilkidir. Meraklı ve cesurdur;
+yüksek yerlere tırmanmayı sever, bu yüzden çift zıplama yeteneği vardır. \\
+Karakter ne istiyor? & Kış gelmeden sonbahar ormanının kalbindeki yuvasına dönmek istiyor. \\
+Dünya / ortam & Gökyüzü ve çim ovaları, çöl, sonbahar ormanı \\
+\bottomrule
+\end{tabularx}
+
+\textbf{Arka plan hikâyesi:}
+Kızıl, kış için erzak ararken çıkan bir fırtınada yolunu kaybeder ve uzak bir diyara savrulur.
+Eve dönmenin tek yolu, eski kapıların birbirine bağladığı üç diyardan geçmektir. Yolu, geçmişte
+bu diyarları koruyan bekçilerin kurduğu dikenler, dönen testereler ve hareketli platformlar kapatmıştır.
+Oyun, Kızıl'ın ilk diyarın başında, evinden en uzak noktada başlar.
+
+\textbf{Oyun öğeleriyle bağlantı:}
+\begin{itemize}
+  \item Jetonlar: Kızıl'ın kış için topladığı erzak ve altın taneleridir.
+  \item Tuzaklar: Eski bekçilerin yolu korumak için kurduğu düzeneklerdir. Dikenler önce titreyip kızararak uyarır, çünkü bekçiler yolu tamamen kapatmak değil, cesaret sınamak istemiştir.
+  \item Bekçi Kurtlar: Eski bekçilerin geride bıraktığı, yolu devriye gezen kurtlardır. Ara sıra durup kozalak fırlatırlar; Kızıl onları zararsız hale getirmek için üstlerine zıplayabilir.
+  \item Alev menfezleri: Eski bekçilerin çöle kurduğu ateş düzenekleridir; dikenler gibi önce kızarıp uyarır, sonra alev püskürtür.
+  \item Bitiş kapısı ve bölüm sonu videoları: Her kapı bir sonraki diyarı açar. Çölden ormana geçiş videosu, Kızıl'ın eve yaklaştığını; son kapıdaki video ise ağaç kovuğundaki yuvasına kavuştuğunu gösterir.
+  \item Can kalbi: Yolda bulunan bir kalp, jeton gibi havada durur. Alınınca bir tam kalp (iki vuruş hakkı) geri gelir. Can zaten doluysa kalp yerinde kalır.
+\end{itemize}
+
+Bu metin, oyuna girmeden önce dört slayt olarak gösterilir. İlk slaytta Kızıl'ın kendisi görünür; slaytlar ok tuşları veya tıklama ile kayar, Esc ile atlanır.
+
+\textbf{Sonradan geliştirebileceğim fikirler:} (1) yeni düşman türleri, (2) her diyara özel bir yetenek.
+
+% ============================================================
+\section{Başlangıç Projesi ve Yaptığım Değişiklikler}\label{sec:degisiklik}
+
+\subsection{Başlangıç Projesinde Hazır Gelenler}
+\begin{itemize}
+  \item Oyuncu kontrolcüsü (\texttt{player.gd}): koşma, zıplama, isteğe bağlı çift zıplama, parçacık efektleri
+  \item Animasyonlu oyuncu (\texttt{AnimatedSprite2D}): Idle, Walk, Jump
+  \item 2 örnek seviye (\texttt{Level\_01}, \texttt{Level\_02}), \texttt{Ground} ve \texttt{Traps} adlı iki \texttt{TileMapLayer}
+  \item Tuzağa değince başa dönme (\texttt{Traps} grubu), jeton ve skor sistemi, bitiş kapısı ve bölüm sonu videosu
+  \item Otomatik yüklenen yöneticiler (Autoload): \texttt{GameManager}, \texttt{SceneTransition}, \texttt{AudioManager}
+  \item Ses efektleri (zıplama, jeton, hasar, bölüm sonu)
+\end{itemize}
+
+\subsection{Değişiklik Özeti}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}@{}}
+\toprule
+\textbf{Alan} & \textbf{Başlangıçta ne vardı?} & \textbf{Ben ne yaptım?} & \textbf{Dosya / sahne} \\
+\midrule \endhead
+Karakter hareketi & Koşma, zıplama, çift zıplama kapalı & Çift zıplamayı varsayılan olarak açtım; hasar alma, dokunulmazlık süresi ve düşmanın üstüne zıplayarak ezme ekledim & \texttt{player.gd} \\
+Seviyeler & 2 örnek seviye & Level\_01'i yeniden tasarladım ve uyarı tabelası ekledim. Level\_02'yi 32 karodan yaklaşık 96 karoya, Level\_03'ü sıfırdan yaklaşık 92 karoya uzattım. İkisinde de alçak (dikenli çukur) ve yüksek (tek yönlü platform) rota var; kapı ve videolar bağlı & \texttt{Level\_01/02/03.tscn} \\
+Tilemap / karolar & 64x64 Kenney karoları & Kum, kar, taş, tuğla ve sonbahar karoları; çarpışmasız \texttt{Decor} katmanı. Level\_02'nin yeşil ot yüzeyini, çöl arka planına yakın turuncu-sarı kuma çevirdim (ortak dosyaya dokunmadan) & \texttt{Level\_01/02/03.tscn}, \texttt{level2\_sand.png} \\
+Tuzaklar & Sabit tuzak karoları & Animasyonlu diken, hareketli testere, hareketli platform, alev menfezi. Tuzak sesi yalnızca oyuncu 300 piksel yakındayken çalar & \texttt{SpikeTrap}, \texttt{SawTrap}, \texttt{MovingPlatform}, \texttt{FlameTrap} \\
+Düşmanlar (isteğe bağlı) & Yok & Devriye gezen, ara sıra durup kozalak fırlatan ve üstüne zıplanınca ölen Bekçi Kurt (Level\_02'de 3, Level\_03'te 1). İlk yaklaşmada kısa bir fark etme sesi çalar & \texttt{Enemy.tscn}, \texttt{Enemy.gd}, \texttt{Projectile.tscn} \\
+Jeton / skor / can & Jeton toplama ve skor & Level\_02 ve Level\_03'te 12'şer jeton. Jeton gibi duran bir can kalbi bir tam kalbi geri verir. ``Restart Level'' skoru seviye başındaki değere döner & \texttt{Heart.tscn}, \texttt{PauseMenu.gd} \\
+Arayüz (UI) & Skor göstergesi & Yarım kalp göstergesi, game over, Esc menüsü, temalı başlangıç menüsü ve dört slaytlık hikâye. Menü ve hikâye yazısı Nunito Regular & \texttt{MainMenu.tscn}, \texttt{StoryIntro.tscn}, \texttt{GameUI.gd} \\
+Hareketli arka plan & Sabit \texttt{ParallaxBackground} & Seviye 1'de kayan bulutlar ve kuşlar, Seviye 2'de savrulan kum tozu, Seviye 3'te sis ve düşen yapraklar & \texttt{BackgroundDrift.gd}, \texttt{Level\_01/02/03.tscn} \\
+Ses ve müzik & 4 ses efekti & Döngülü menü ve seviye müzikleri; kurt, kozalak, tuzak, kalp ve tilki sesleri; diyara göre ara sıra kuş, rüzgâr veya yaprak. Sesler üst üste binmesin diye aralarında kısa boşluk var & \texttt{AudioManager.gd}, \texttt{LevelAmbience.gd} \\
+Video / sahne geçişi & Seviye 1 sonunda örnek video & Level\_02 $\rightarrow$ Level\_03 geçişi için yeni video ve Level\_03 sonu için ikinci bir bitiş videosu; kapı videoyu oynatıp sonraki adıma geçiyor & \texttt{LevelEndVideo.tscn}, \texttt{Level3EndVideo.tscn}, \texttt{LevelFinishDoor.gd} \\
+Karakter görseli & Kenney karakteri & Yapay zekâ ile üretilmiş tilki spritesheet'i & \texttt{fox\_character.png} \\
+Düşman görselleri & Yok & Yapay zekâ ile üretilmiş kurt spritesheet'i ve kozalak & \texttt{wolf\_enemy.png}, \texttt{pinecone.png} \\
+\bottomrule
+\end{longtable}
+
+\subsection{Değiştirdiğim Parametreler}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\centering\arraybackslash}p{0.1\textwidth}>{\centering\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.39\textwidth}@{}}
+\toprule
+\textbf{Parametre} & \textbf{Başlangıç} & \textbf{Benim değerim} & \textbf{Neden?} \\
+\midrule \endhead
+\texttt{move\_speed} & 400 & 400 & Değiştirmedim; seviye boşlukları bu hıza göre tasarlandı. \\
+\texttt{jump\_force} & 650 & 650 & Değiştirmedim; tek zıplama yaklaşık 1,8 karo yüksekliğe ve 4,5 karo uzaklığa ulaşır, ana yol bu sınırlara göre kuruldu. \\
+\texttt{gravity} & 30 & 30 & Değiştirmedim; zıplama ve düşme hissi dengeli. \\
+\texttt{double\_jump} & kapalı & açık & Level\_03'ün bonus rotası ve çift zıplama isteyen sandık yığını bunu gerektirir. \\
+\texttt{max\_jump\_count} & 2 & 2 & Çift zıplama için yeterli. \\
+Can sayısı (\texttt{max\_lives}) & -- & 3 & Yeni eklenen can sistemi; her kalp iki vuruşluk (yarım kalp sistemi). \\
+\texttt{invulnerable\_time} & -- & 1,5 sn & İlk vuruştan sonra oyuncu yanıp sönerek dokunulmaz olur; aynı tuzaktan art arda hasar almayı önler. \\
+\texttt{hurt\_bounce} & -- & 350 & İlk vuruşta oyuncuyu hafifçe yukarı fırlatır, tuzaktan uzaklaşması kolaylaşır. \\
+Kurt \texttt{speed} & -- & 70 & Kurt oyuncudan yavaş devriye gezer; kaçması kolaydır. \\
+Kurt \texttt{throw\_interval}, \texttt{warning\_time} & -- & 2,5 sn, 0,6 sn & İki atış arası süre ve atıştan önce durup kızarma süresi. \\
+Kurt \texttt{throw\_range} & -- & 450 (L3'te 280) & Oyuncu bu mesafeden uzaksa kurt kozalak atmaz. \\
+Kurt \texttt{stomp\_height} & -- & 40 & Oyuncunun ayakları kurdun bu kadar üstündeyken düşüyorsa kurt ezilir. \\
+Alev menfezi \texttt{off\_time}, \texttt{warning\_time}, \texttt{active\_time} & -- & 2,0 / 0,7 / 1,2 sn & Alevin sönük, uyarı ve ölümcül kalma süreleri. \\
+Can kalbi & -- & +1 tam kalp & Alınınca iki yarım hak geri gelir; can doluysa kalp tüketilmez. \\
+Tuzak sesi mesafesi & -- & 300 px & Diken ve alev sesi ancak oyuncu bu kadar yakındayken çalar. \\
+Kurt fark etme mesafesi & -- & 220 px & Oyuncu ilk kez bu kadar yaklaşınca kurt bir kez haber verir. \\
+Seviye müziği & -- & $-16$ dB & Bölüm müziği menü müziğinin yerini alır ve döngüye girer. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Yeni Eklediğim veya Düzenlediğim Dosyalar}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.45\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}@{}}
+\toprule
+\textbf{Dosya} & \textbf{Ne işe yarıyor? Ne yazdım/değiştirdim?} & \textbf{Yeni / Düzenlendi} \\
+\midrule \endhead
+\texttt{SpikeTrap.tscn}, \texttt{SpikeTrap.gd} & Gizli, uyarı (titreme ve kırmızı), aktif döngüsü; \texttt{Traps} grubunda & Yeni \\
+\texttt{SawTrap.tscn}, \texttt{SawTrap.gd} & İki nokta arasında Tween ile gidip gelen, sürekli dönen testere & Yeni \\
+\texttt{MovingPlatform.tscn}, \texttt{MovingPlatform.gd} & Çukur üzerinde yatay giden platform & Yeni \\
+\texttt{FlameTrap.tscn}, \texttt{FlameTrap.gd} & Sönük, uyarı (kızaran menfez, kıvılcım), aktif (alev ve çarpışma alanı) döngüsü; \texttt{Traps} grubunda & Yeni \\
+\texttt{Enemy.tscn}, \texttt{Enemy.gd} & Bekçi Kurt: devriye, uçurumda dönme, durup uyarıp kozalak fırlatma, üstüne zıplanınca ezilme (\texttt{stomp()}); \texttt{Traps} grubunda & Yeni \\
+\texttt{Projectile.tscn}, \texttt{Projectile.gd} & Kurdun fırlattığı dönen kozalak; duvara veya oyuncuya değince ya da süresi dolunca yok olur; \texttt{Traps} grubunda & Yeni \\
+\texttt{BackgroundDrift.gd} & \texttt{ParallaxLayer}'ı kendi kendine kaydıran (ve istenirse döndüren) betik; hareketli arka plan katmanlarında kullanılıyor & Yeni \\
+\texttt{Level\_03.tscn} & Yaklaşık 92 karo, alçak ve yüksek rotalı sonbahar seviyesi & Yeni \\
+\texttt{LevelEndVideo.tscn}, \texttt{LevelEndVideo.gd} & Tam ekran geçiş videosu; bitince veya atlanınca sinyal verir & Yeni \\
+\texttt{Level3EndVideo.tscn} & Level\_03 sonundaki bitiş videosu için aynı betiği kullanan ikinci video sahnesi & Yeni \\
+\texttt{PauseMenu.tscn}, \texttt{PauseMenu.gd} & Esc ile duraklatma menüsü (autoload) & Yeni \\
+\texttt{fox\_character.png} & Yeni karakter spritesheet'i & Yeni \\
+\texttt{autumn\_tilesheet.png} & Yeni tilesheet & Yeni \\
+\texttt{level2\_to\_level3.ogv}, \texttt{level3\_ending.ogv} & Geçiş ve bitiş videoları (Ogg Theora) & Yeni \\
+\texttt{wolf\_enemy.png}, \texttt{pinecone.png} & Kurt spritesheet'i (4 kare) ve kozalak görseli & Yeni \\
+\texttt{bird.png}, \texttt{leaf.png} & Hareketli arka plan için kuş (2 kare) ve yaprak görselleri; Python/PIL ile piksel piksel çizildi & Yeni \\
+\texttt{bg\_level1\_sky.jpg}, \texttt{bg\_level2\_desert.jpg}, \texttt{bg\_level3\_autumn.jpg} & \texttt{ParallaxBackground} arka plan görselleri & Yeni \\
+\texttt{player.gd}, \texttt{player.tscn} & Çift zıplama açık, yarım kalp hasarı, dokunulmazlık, düşmanı ezme, tilki sprite'ı, yeni çarpışma boyutları & Düzenlendi \\
+\texttt{GameManager.gd}, \texttt{GameUI.gd}, \texttt{LevelFinishDoor.gd}, \texttt{PauseMenu.gd} & Yarım kalp sistemi, \texttt{add\_life()}, kalp göstergesi, kapıda video, oyun bitince ana menü, ``Restart Level'' skor düzeltmesi & Düzenlendi \\
+\texttt{Level\_01.tscn}, \texttt{Level\_02.tscn} & Yeni tasarım, arka plan, tuzaklar, kapı; Level\_01'e uyarı tabelası, Level\_02'ye uzatılmış rota, turuncu kum, alev, testere, hareketli platform, üç kurt ve can kalbi & Düzenlendi \\
+\texttt{project.godot} & Oyun adı, ana sahne \texttt{MainMenu}, \texttt{PauseMenu} autoload'u, A/D ve ok tuşları, zıplama için W & Düzenlendi \\
+\texttt{MainMenu.tscn}, \texttt{MainMenu.gd} & Temalı arka plan, döngülü müzik, Oyna ve Çık. Oyna hikâyeyi açar & Yeni \\
+\texttt{StoryIntro.tscn}, \texttt{StoryIntro.gd} & Dört slayt: ilgili arka plan ve ses, ilk slaytta Kızıl, sol/sağ ok ve tıklama, Esc ile atla & Yeni \\
+\texttt{Heart.tscn}, \texttt{Heart.gd} & Jeton gibi süzülen kalp; \texttt{add\_life()} ile bir tam kalp verir & Yeni \\
+\texttt{AudioManager.gd}, \texttt{AudioManager.tscn} & Menü ve seviye müzikleri, kısa ipucu sesleri, ortam sesi. Sesler ortak bir boşlukla sıraya girer & Düzenlendi \\
+\texttt{LevelAmbience.gd} & 10--18 sn arayla kuş (Seviye 1), rüzgâr (Seviye 2) veya yaprak (Seviye 3) sesi & Yeni \\
+\texttt{level2\_sand.png} & Kenney kum karosunun turuncu-sarı kopyası; yalnızca Level\_02 yüzeyinde kullanılır & Yeni \\
+\texttt{Nunito-Regular.ttf} & Menü ve hikâye yazı tipi (Türkçe harfler tam, tek kalınlık) & Yeni \\
+\texttt{menu\_background.jpg}, \texttt{menu\_music.ogg}, seviye müzikleri & Menü görseli ve sakin döngülü müzikler; kısa sesler Python ile üretildi & Yeni \\
+\bottomrule
+\end{longtable}
+
+\subsection{Kullandığım Kaynaklar ve Yardım}
+\begin{itemize}
+  \item Başlangıç projesi: Platformer 2D Starter Kit (Games2Play Studios); başlangıç görselleri Kenney.nl.
+  \item Yapay zekâ yardımı (Cursor): tilki ve kurt spritesheet'leri, kozalak, sonbahar tilesheet'i, menü arka planı, Level\_02 $\rightarrow$ Level\_03 geçiş videosu ve Level\_03 bitiş videosu yapay zekâ ile üretildi. Görsellerin kesilip ızgaraya yerleştirilmesi, kuş ve yaprak görsellerinin çizilmesi, kum renginin kaydırılması ve videonun \texttt{.ogv} biçimine çevrilmesi Python (PIL, ffmpeg) ile yapıldı. Müzik ve kısa sesler de Python ile üretildi. Tuzak, düşman, can, menü, hikâye ve seviye kodlarının yazımında yapay zekâ asistanından yardım aldım.
+  \item Arka plan görselleri: Üç seviyenin ve menünün görselleri yapay zekâ ile üretilmiştir; harici bir telif hakkı veya lisans kısıtı yoktur.
+  \item Yazı tipi: Menü ve hikâyede Nunito Regular (SIL Open Font License). Oyun içi sayaç hâlâ başlangıç projesindeki Star Choco fontunu kullanır.
+\end{itemize}
+
+% ============================================================
+\section{Oynanış}
+
+\subsection{Oyunun Hedefi}
+Oyuncu, üç seviyenin sonundaki kapıya ulaşarak kazanır. Tuzağa, kurda veya kozalağa değip üç kalbini
+kaybederse oyun ana menüye döner. Jeton toplamak skoru artırır. İkinci ve üçüncü seviyede bir can kalbi,
+eksik bir tam kalbi geri verir.
+
+\subsection{Karakter Hareketleri}
+\begin{tabularx}{\textwidth}{@{}lXl@{}}
+\toprule
+\textbf{Hareket} & \textbf{Nasıl çalışıyor?} & \textbf{Durum} \\
+\midrule
+Koşma & Sabit hız, \texttt{move\_speed = 400} & Yapıldı \\
+Zıplama & \texttt{jump\_force = 650}; zıplarken sprite esner (Tween) & Yapıldı \\
+Çift zıplama & Havada ikinci kez zıplama; varsayılan açık & Yapıldı \\
+Düşmanı ezme & Kurdun üstüne düşerek zıplayınca kurt ölür, oyuncu hasar almaz ve otomatik olarak yeniden zıplar & Yapıldı \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Can ve Ölüm}
+Oyun 3 kalple başlar ve her kalp iki vuruşluktur (toplam 6 vuruş hakkı):
+\begin{itemize}
+  \item \textbf{İlk hasar:} Kalbin yarısı gider. Oyuncu bölümün başına dönmez, olduğu yerde devam eder; küçük bir zıplama ile geri savrulur ve 1,5 saniye yanıp sönerek dokunulmaz olur.
+  \item \textbf{İkinci hasar:} Kalp tamamen gider. Oyuncu küçülerek kaybolur ve seviyenin doğma noktasında yeniden doğar (1 saniye dokunulmazlık). Toplanan jetonlar, skor ve ezilen kurtlar sıfırlanmaz; seviye yeniden yüklenmediği için olduğu gibi kalır.
+  \item \textbf{Tüm kalpler gidince:} Skor ve canlar sıfırlanır, oyun ana menüye döner.
+  \item \textbf{Can kalbi:} Level\_02 ve Level\_03'te birer tane durur. Alınınca bir tam kalp geri gelir ve en fazla üç kalbe kadar çıkar. Can doluysa kalp olduğu yerde kalır.
+\end{itemize}
+Canlar ve skor seviyeler arasında taşınır. Esc menüsündeki ``Restart Level'' seviyeyi yeniden yükler ve canları yeniler;
+seviyedeki jetonlar geri geldiği için skoru da seviyeye girdiği andaki değere döndürür. Menü ve hikâye ekranında Esc oyunu duraklatmaz.
+
+\subsection{Toplanabilirler ve Düşmanlar}
+Oyuna, kahramandan biraz büyük, devriye gezen ve ara sıra durup kozalak fırlatan bir düşman (Bekçi Kurt) ekledim.
+
+\begin{tabularx}{\textwidth}{@{}lXl@{}}
+\toprule
+\textbf{Ad} & \textbf{Ne yapıyor?} & \textbf{Durum} \\
+\midrule
+Jeton & Toplanınca skor artar (başlangıçtan). Level\_02 ve Level\_03'te 12'şer tane & Yapıldı \\
+Tuzaklı jeton & Level\_03'te iki aktif dikenin arasında durur; almak için risk gerekir & Yapıldı \\
+Can kalbi & Jeton gibi süzülür. Bir tam kalp geri verir; can doluysa alınmaz & Yapıldı \\
+Bekçi Kurt & Yatay devriye gezer, uçurumda veya duvarda döner. Oyuncu menzildeyken (450 px) durur, oyuncuya döner, 0,6 sn kızarıp titreyerek uyarır ve kozalak fırlatır. Değince yarım kalp hasar verir; üstüne zıplayınca ölür. Level\_02'de 3, Level\_03'te 1 adet & Yapıldı \\
+Kozalak & Kurdun fırlattığı, dönen mermi; yatay uçar, duvara veya oyuncuya değince ya da 1,6 sn sonra yok olur & Yapıldı \\
+\bottomrule
+\end{tabularx}
+
+% ============================================================
+\section{Seviyeler ve Tuzaklar}
+
+\subsection{Seviye Listesi}
+\begin{tabularx}{\textwidth}{@{}cXXl@{}}
+\toprule
+\textbf{No} & \textbf{Kısa açıklama} & \textbf{İçindeki tuzak / hareketli öğe} & \textbf{Durum} \\
+\midrule
+1 & Çim, kum ve kar zeminli, yeniden tasarlanmış seviye; tuğla merdiven, dikenli çukur ve ortasında plank platform; dikenleri haber veren uyarı tabelası & 2 animasyonlu diken, çukurda statik dikenler & Yapıldı \\
+2 & Çöl temalı, yaklaşık 96 karo. Sonda alçak ve yüksek rota; üst geçidin altındaki köşede can kalbi, sonda üçüncü kurt. Yüzey turuncu-sarı kum. Geçiş videosu & 2 animasyonlu diken, 3 alev menfezi, 2 hareketli testere, hareketli platform, çukur dikenleri, 3 Bekçi Kurt & Yapıldı \\
+3 & Sonbahar temalı, yaklaşık 92 karo. Alçak ve yüksek rota, sandık yığını, tuzaklı jeton, can kalbi, 1 Bekçi Kurt, bitiş videosu & 7 animasyonlu diken (3'ü ritimli), 2 hareketli testere, hareketli platform, çukur dikenleri & Yapıldı \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Tuzaklar}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.3\textwidth}>{\raggedright\arraybackslash}p{0.1\textwidth}@{}}
+\toprule
+\textbf{Tuzak} & \textbf{Nasıl çalışıyor?} & \textbf{Godot'da nasıl animasyon verdim?} & \textbf{Hasar} \\
+\midrule \endhead
+Zemin dikenleri & Gizli (1--2 sn), uyarı (0,5--0,6 sn; titreme ve kırmızı renk), aktif (0,6--1 sn). Ritimli dizide üç diken 0, 0,5 ve 1 sn gecikmeyle çalışır & \texttt{Tween}: sprite konumu, renk ve titreme; aktifken çarpışma şekli açılır & Yarım kalp \\
+Alev menfezi & Sönük (2 sn), uyarı (0,7 sn; menfez kızarır, titrer, kıvılcım çıkar), alev (1,2 sn; yüksek alev ve çarpışma alanı). Level\_02'de üç menfez var; ilk ikisi yarım döngü farkla çalışır. Üçüncüsü, can kalbine giderken geçilen düzlüktedir & Tek sonsuz döngülü \texttt{Tween} (bekle, uyarı, aktif); alev ve kıvılcım için \texttt{CPUParticles2D}, çarpışma şekli aktifken açılır. Ses yalnızca oyuncu 300 px yakındayken & Yarım kalp \\
+Hareketli testere & İki nokta arasında gidip gelir ve sürekli döner (Level\_02 ve Level\_03, yüksek platform) & Konum için \texttt{Tween} (SINE), dönme için ayrı \texttt{Tween}; kök düğüm \texttt{AnimatableBody2D} & Yarım kalp \\
+Hareketli platform & Çukurların üstünde yatay gidip gelir, uçlarda bekler (Level\_02'de 7, Level\_03'te 5 karoluk çukur) & \texttt{Tween} (SINE); kök düğüm \texttt{AnimatableBody2D} & -- \\
+Çukur dikenleri & Çukur dibinde statik dikenler & \texttt{Traps} grubundaki \texttt{TileMapLayer} & Yarım kalp \\
+Bekçi Kurt ve kozalak & Devriye ve atış davranışı için bkz. ``Toplanabilirler ve Düşmanlar'' & \texttt{Tween}: uyarı sırasında kızarma ve titreme, ezilince yassılıp solma; \texttt{SpriteFrames} (Idle, Walk, Throw) & Yarım kalp \\
+\bottomrule
+\end{longtable}
+
+\subsection{Tilemap, Tileset ve Spritesheet}\label{sec:tilemap}
+
+\textbf{Görsel dosyaları (tilesheet / spritesheet) envanteri:}
+
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}ccc>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Dosya} & \textbf{Boyut (px)} & \textbf{Karo / kare} & \textbf{Adet} & \textbf{Kaynak, lisans} \\
+\midrule
+\texttt{platformPack\_\allowbreak tilesheet.png} & 896x448 & 64x64 & 98 & Kenney.nl (başlangıç) \\
+\texttt{platformerPack\_\allowbreak character.png} & 384x192 & 96x96 & 4 kare & Kenney.nl (başlangıç; artık kullanılmıyor) \\
+\texttt{fox\_\allowbreak character.png} & 384x96 & 96x96 & 4 kare & Yapay zekâ ile üretildi (Cursor), Python/PIL ile düzenlendi \\
+\texttt{autumn\_\allowbreak tilesheet.png} & 256x128 & 64x64 & 8 & Yapay zekâ ile üretildi (Cursor), Python/PIL ile düzenlendi \\
+\texttt{wolf\_\allowbreak enemy.png} & 512x128 & 128x128 & 4 kare & Yapay zekâ ile üretildi (Cursor), Python/PIL ile düzenlendi \\
+\texttt{pinecone.png} & 32x32 & 32x32 & 1 & Yapay zekâ ile üretildi (Cursor), Python/PIL ile düzenlendi \\
+\texttt{bird.png} & 22x5 & 11x5 & 2 kare & Python/PIL ile kodla piksel piksel çizildi \\
+\texttt{leaf.png} & 10x10 & 10x10 & 1 & Python/PIL ile kodla piksel piksel çizildi \\
+\texttt{level2\_sand.png} & 64x128 & 64x64 & 2 & Kenney kum karosunun renk kopyası (turuncu-sarı); özgün dosya değiştirilmedi \\
+\texttt{menu\_\allowbreak background.jpg} & -- & -- & 1 & Yapay zekâ ile üretildi (Cursor); menü ve son hikâye slaytı \\
+\texttt{Nunito-\allowbreak Regular.ttf} & -- & -- & 1 & Nunito, SIL Open Font License; menü ve hikâye \\
+\bottomrule
+\end{tabularx}
+
+\gorselw{fox_character.png}{Karakter spritesheet'i \texttt{fox\_character.png} (Idle, Jump, Walk1, Walk2)}{0.7}
+\gorselw{wolf_enemy.png}{Düşman spritesheet'i \texttt{wolf\_enemy.png} (Idle, Throw, Walk1, Walk2)}{0.7}
+\gorselw{autumn_tilesheet.png}{Sonbahar tilesheet'i \texttt{autumn\_tilesheet.png} (8 karo)}{0.5}
+
+\Needspace{9\baselineskip}
+\textbf{Tilemap ve TileSet soruları:}
+
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.42\textwidth}X@{}}
+\toprule
+\textbf{Soru} & \textbf{Cevabım} \\
+\midrule
+Karo boyutunu (\texttt{tile\_size}) değiştirdim mi? TileSet'teki \texttt{texture\_region\_size} spritesheet'le uyuşuyor mu? & Hayır, 64x64 kaldı. İki tilesheet için de \texttt{texture\_region\_size} 64x64 ve görsel boyutlarıyla uyuşuyor. \\
+Kaç \texttt{TileMapLayer} kullandım ve her biri ne için? & Üç: \texttt{Ground} (zemin, duvar, platformlar), \texttt{Traps} (çukur dikenleri), \texttt{Decor} (çit ve çalı, çarpışmasız). \\
+Hangi karolara çarpışma (Physics Layer) verdim? Çarpışma şeklini nasıl çizdim? & Zemin, tuğla, sandık ve duvar karolarına tam kare poligon; plank, kum ve kar platform karolarına üst yarıyı kaplayan tek yönlü (\texttt{one\_way}) poligon verdim. Level\_02'nin turuncu kum karosu da tam kare poligonlu ikinci bir atlas kaynağındadır. Hepsi \texttt{Physics Layer 0} üzerinde. \\
+Tuzak karoları \texttt{Traps} grubuna nasıl bağlı? Oyuncu değince ne oluyor? & \texttt{Traps} katmanı düğümü \texttt{Traps} grubunda. Oyuncunun \texttt{Collision} alanı bu gövdeye girince \texttt{body\_entered} tetiklenir; ölüm sesi, parçacık, can kaybı ve yeniden doğma çalışır. \\
+Arka plan, dekor veya ön plan için ayrı katman kullandım mı? Katman sırası (Z Index) nasıl? & Evet: \texttt{Decor} katmanı \texttt{z\_index = -1} ile zeminin arkasında. Ayrıca her seviyede \texttt{ParallaxBackground} ile uzak arka plan görseli var. \\
+Terrain veya karo animasyonu kullandım mı? & Hayır. \\
+Seviyeyi karo karo mu çizdim, yoksa hazır bir parçayı mı çoğalttım? & Karo karo, koordinatlarla çizdim; yinelenen sütunları kodla (betikle) üretip sahneye yazdım. \\
+\bottomrule
+\end{tabularx}
+
+\Needspace{9\baselineskip}
+\textbf{Karakter ve düşman spritesheet soruları:}
+
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.42\textwidth}X@{}}
+\toprule
+\textbf{Soru} & \textbf{Cevabım} \\
+\midrule
+Animasyon karelerini \texttt{SpriteFrames} içinde nasıl tanımladım? & 96x96 kareler \texttt{AtlasTexture} ile tanımlı: Idle (0,0), Jump (96,0), Walk (192,0 ve 288,0). \\
+Animasyon adları ve hızları (FPS) nedir? & Idle (1 kare), Walk (2 kare), Jump (1 kare); hepsi 5 FPS, Walk kodda 1,5 kat hızla oynatılıyor. \\
+Yeni animasyon ekledim mi? & Karakter için eklemedim; zıplama esnemesi ve ölüm küçülmesi \texttt{Tween} ile kodla yapılıyor. Bekçi Kurt için \texttt{SpriteFrames} ile üç animasyon tanımladım: Idle (0,0), Throw (128,0) ve Walk (256,0 ve 384,0); kareler 128x128, hepsi 5 FPS. Kuş animasyonu da iki kareli (\texttt{fly}, 4 FPS). \\
+Düşman veya tuzak için ayrı spritesheet kullandım mı? & Düşman için evet: \texttt{wolf\_enemy.png} ve mermi için \texttt{pinecone.png}. Tuzaklar ve testere Kenney tilesheet'inden, platform ise sonbahar tilesheet'inden alınan karolarla çiziliyor; alev tuzağı çokgen ve parçacıklarla kodla oluşturuldu. \\
+Piksel görüntü bulanık çıkmasın diye \texttt{Texture Filter} ayarını yaptım mı? & Evet, karakterin \texttt{AnimatedSprite2D} düğümünde ve arka plandaki kuş ile yaprak sprite'larında \texttt{Nearest} ayarlı. \\
+\bottomrule
+\end{tabularx}
+
+% ============================================================
+\section{Kontroller}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Eylem} & \textbf{Tuş} \\
+\midrule
+Hareket & A / D veya yön tuşları \\
+Zıplama & Boşluk veya W (havada tekrar basınca çift zıplama) \\
+Duraklat & Esc (menü ve hikâyede kapalı) \\
+Hikâye slaytları & Sol / sağ ok veya A / D; tıklama ve Boşluk da ilerletir. Esc atlar \\
+Geçiş videosunu atla & Enter veya Boşluk \\
+\bottomrule
+\end{tabularx}
+
+% ============================================================
+\section{Godot Proje Yapısı}
+Oyunun açılış sahnesi \texttt{MainMenu.tscn}'dir. Başlangıç projesindeki ana sahneler: \texttt{player.tscn}, \texttt{Coin.tscn}, \texttt{LevelFinishDoor.tscn},
+\texttt{Level\_01.tscn}, \texttt{Level\_02.tscn}. Kendi eklediğim sahneler:
+\begin{itemize}
+  \item \texttt{SpikeTrap.tscn}: kök \texttt{StaticBody2D} (\texttt{Traps} grubunda), \texttt{Sprite2D}, \texttt{CollisionShape2D}; zamanlamayı \texttt{SpikeTrap.gd} Tween ile yönetir.
+  \item \texttt{SawTrap.tscn}: kök \texttt{AnimatableBody2D} (\texttt{Traps} grubunda), dönen \texttt{Sprite2D}.
+  \item \texttt{MovingPlatform.tscn}: kök \texttt{AnimatableBody2D}, iki plank \texttt{Sprite2D}'si ve tek yönlü çarpışma.
+  \item \texttt{FlameTrap.tscn}: kök \texttt{StaticBody2D} (\texttt{Traps} grubunda), menfez \texttt{Polygon2D}, alev ve kıvılcım için iki \texttt{CPUParticles2D}, başta kapalı \texttt{CollisionShape2D}; döngüyü \texttt{FlameTrap.gd} yönetir.
+  \item \texttt{Enemy.tscn}: kök \texttt{CharacterBody2D} (\texttt{Traps} grubunda), \texttt{AnimatedSprite2D}, uçurum için \texttt{RayCast2D}, atış noktası \texttt{Marker2D} ve atış zamanlayıcısı \texttt{Timer}.
+  \item \texttt{Projectile.tscn}: kök \texttt{CharacterBody2D} (\texttt{Traps} grubunda), kozalak \texttt{Sprite2D}'si ve daire çarpışma şekli.
+  \item \texttt{Level\_03.tscn}: ayrı sahne olarak kaydedildi; \texttt{Level\_02} kapısına bağlı.
+  \item \texttt{LevelEndVideo.tscn} ve \texttt{Level3EndVideo.tscn}: \texttt{CanvasLayer} üzerinde \texttt{VideoStreamPlayer}; ilki Level\_02 kapısında, ikincisi Level\_03 kapısında oynar.
+  \item Hareketli arka planlar: her seviyede \texttt{ParallaxBackground} altına \texttt{BackgroundDrift.gd} betikli \texttt{ParallaxLayer}'lar (bulut, kuş) ve \texttt{CPUParticles2D}'ler (kum tozu, yaprak) eklendi.
+  \item \texttt{PauseMenu.tscn}: duraklatma menüsü, autoload olarak yüklenir. Menü ve hikâye açıkken Esc bu menüyü açmaz.
+  \item \texttt{MainMenu.tscn}: başlık ekranı. Oyna, \texttt{StoryIntro.tscn} slaytlarını açar; slaytlar bitince Level\_01 yüklenir.
+  \item \texttt{Heart.tscn}: \texttt{Area2D}. Oyuncu değince \texttt{GameManager.add\_life()} çağrılır.
+  \item \texttt{AudioManager} (autoload) menü müziğini, seviye müziklerini ve kısa sesleri ayrı çalar. Her seviyede bir \texttt{Ambience} düğümü ara sıra ortam sesi ister.
+\end{itemize}
+
+% ============================================================
+\section{Beta Durumu}
+
+\textbf{Şu an çalışanlar:} Yeni karakter ve animasyonları, üç seviye, animasyonlu dikenler, alev menfezleri,
+hareketli testere ve platform, Bekçi Kurt düşmanı ve kozalak atışı, düşmanı ezme, yarım kalp can sistemi ve can kalbi,
+Level\_02 ve Level\_03'ün alçak/yüksek rotaları, geçiş ve bitiş videoları, hareketli arka planlar,
+başlangıç menüsü, hikâye slaytları, bölüm müzikleri ve kısa sesler, duraklatma menüsü.
+
+\textbf{Yapılıyor:} Seviye zorluk dengesini oyunda deneyerek son kez kontrol etmek.
+
+\textbf{Kesilen / yetişmeyecek olanlar (neden?):} Yok. Müzik, kısa sesler, menü ve hikâye bu sürüme eklendi.
+
+\textbf{Bilinen hatalar:} Level\_01 tek zıplamaya göre tasarlandı; çift zıplama açık olduğundan
+bazı engeller kolaylaştı. Level\_03'teki hareketli platformun ve Level\_02'deki alev ile testere zamanlamasının dengesi
+test edilmeye devam ediyor. İlk hasarda geri savrulan oyuncu çukur dikenlerinin üstüne düşerse dokunulmazlık bitince
+ikinci yarım kalbi de kaybedebilir.
+
+\subsection{Final İçin Yapılacaklar}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Tarih} & \textbf{İş} \\
+\midrule
+Final öncesi & Seviyelerin zorluk dengesini oyun testleriyle ayarlamak \\
+Final öncesi & İstenirse yeni düşman türü veya diyara özel yetenek eklemek \\
+\bottomrule
+\end{tabularx}
+
+% ============================================================
+\section{Seviye Bazında Yenilikler}\label{sec:seviyeyenilik}
+
+\subsection*{Seviye 1}
+\textbf{Yenilikler:}
+\begin{itemize}
+  \item Seviye baştan tasarlandı: çim, kum ve kar zeminler; tuğla merdiven; ortasında plank platform olan dikenli çukur.
+  \item İki animasyonlu diken, dört jeton yeniden yerleştirildi; çit ve çalı dekoru, \texttt{ParallaxBackground} (gökyüzü) eklendi.
+  \item Öğretici yazı ``Spacebar or W To Jump'' olarak güncellendi.
+  \item İlk animasyonlu dikenden önce, ``ROAD SPIKES AHEAD'' tabelasına benzeyen küçük bir uyarı tabelası eklendi (çokgenlerle çizildi).
+  \item Hareketli arka plan: gökyüzünde kayan bulutlar ve kanat çırpan üç kuş.
+\end{itemize}
+\textbf{Başlangıçtaki hali:} Seviye çim zeminde başlıyor, ortasında sekiz karoluk statik diken çukuru ve üzerinde dört tek yönlü platform vardı; üç jeton ve sonda kapı bulunuyordu.
+
+\gorsel{seviye1_once.png}{Seviye 1: başlangıç projesindeki hali}
+\gorsel{seviye1_sonra.png}{Seviye 1: yeniden tasarlanmış başlangıç bölümü (yeni tilki, can sayacı, tuğla merdiven, kum zemin)}
+\gorsel{seviye2_yenilik1.png}{Seviye 1: kar zeminli son bölüm; çukurdaki dikenler, animasyonlu dikenler, taş blok ve bitiş kapısı}\gorselw{arkaplan_seviye1.png}{Seviye 1 \texttt{ParallaxBackground} görseli}{0.6}
+
+\subsection*{Seviye 2}
+\textbf{Yenilikler:}
+\begin{itemize}
+  \item Çöl gün batımı arka planı (\texttt{ParallaxBackground}) ve iki animasyonlu diken eklendi.
+  \item Seviye 32 karodan yaklaşık 96 karoya uzatıldı. Sonda yol ikiye ayrılır: alçak yol üç karoluk diken çukurundan, yüksek yol tek yönlü kum platformlarından geçer. Yüksek yolda bir jeton ve bir testere vardır.
+  \item Can kalbi, üst geçidin başladığı köşenin altında durur. Kalbe giderken geçilen düzlükte üçüncü alev menfezi vardır.
+  \item Engeller: yarım döngü farkla çalışan iki alev menfezi, yüksek bölümde gidip gelen testere, 7 karoluk çukurun üstünde hareketli platform ve üç Bekçi Kurt. Üçüncü kurt, kapıdan önceki düzlükte kısa bir devriye çizer.
+  \item Yürünür yüzeyin yeşil otu kaldırıldı; yerine çöl arka planındaki kumullara yakın turuncu-sarı kum kondu. Altındaki toprak karosu aynı kaldı.
+  \item Hareketli arka plan: rüzgârla savrulan kum tozu parçacıkları. Ara sıra hafif bir rüzgâr sesi duyulur.
+  \item Seviyenin sonuna bitiş kapısı eklendi; kapı yeni Level\_02 $\rightarrow$ Level\_03 geçiş videosunu oynatıyor.
+\end{itemize}
+\textbf{Başlangıçtaki hali:} Seviye 32 karo uzunluğundaydı ve kapı yoktu; sonda ``2D Platformer Starter Kit by G2P Studios'' yazısı bulunuyordu. Yazıyı kaldırdım.
+
+\gorsel{seviye2_kapi.png}{Seviye 2: çöl gün batımı arka planı, çukurdaki dikenler, animasyonlu diken tuzakları ve bitiş kapısı}
+\gorsel{seviye3_yenilik2.png}{Seviye 2'deki kapının oynattığı Level\_02 $\rightarrow$ Level\_03 geçiş videosundan bir kare}\gorselw{arkaplan_seviye2.png}{Seviye 2 \texttt{ParallaxBackground} görseli}{0.6}
+
+\subsection*{Seviye 3}
+\textbf{Yenilikler:}
+\begin{itemize}
+  \item Sıfırdan eklenen sonbahar temalı seviye; yeni sonbahar tilesheet'i ve \texttt{Decor} katmanı kullanıldı.
+  \item Seviye yaklaşık 92 karoya uzatıldı. İkinci yarıda ritimli üç diken (0, 0,5 ve 1 sn gecikmeli), tuzaklı jeton, alçak tuğla duvar ve hareketli platform duruyor.
+  \item Yol yine ikiye ayrılır: alçak yol dikenli çukurdan, yüksek yol sonbahar karosundan tek yönlü platformlardan geçer. Yüksek yolda bir jeton ve bir testere vardır. Çukurdan sonraki düzlükte bir can kalbi durur.
+  \item Çift zıplama isteyen eski üst rota da duruyor: plank platformlar, üst üste iki sandık ve 5 ekstra jeton.
+  \item Kapıdan önce Bekçi Kurt duruyor (kısa menzilli atış, yürüyüş sınırı 130 px). Uzun kısım sonbahar karolarıyla, bölümün geri kalanıyla aynı dokuda çizildi.
+  \item Hareketli arka plan: yer yer süzülen sis ve ağaçlardan düşen sonbahar yaprakları.
+  \item Bitiş kapısı yeni bir bitiş videosu oynatıyor: Kızıl ormanda koşup ağaç kovuğundaki yuvasına varır, sevinç zıplaması yapar ve içeri girer.
+\end{itemize}
+\textbf{Başlangıçtaki hali:} Başlangıç projesinde bu seviye yoktu.
+
+\gorsel{seviye3_kapi.png}{Seviye 3: sandık, tek yönlü plank platformlar, yüksek platformdaki testere, dikenler ve bitiş kapısı}
+\gorselw{arkaplan_seviye3.png}{Seviye 3 \texttt{ParallaxBackground} görseli}{0.6}
+\gorselw{seviye3_bitis_video.png}{Seviye 3'ün kapısında oynayan bitiş videosundan bir kare: Kızıl yuvasının önünde sevinç zıplaması yapıyor}{0.6}
+
+% ============================================================
+\section{Ekran Görüntüleri}\label{sec:gorseller}
+
+\gorsel{ekran1_seviye.png}{Oynarken Seviye 3'ün genel görünümü: sonbahar teması, jeton ve can sayacı, sandık ve dikenler}
+\gorsel{ekran2_tilemap.png}{Godot editöründe \texttt{TileSet} karo paleti (Kenney \texttt{platformPack\_\allowbreak tilesheet.png})}
+\gorselw{ekran3_tuzak.png}{Animasyonlu tuzaklar: yüksek platformda gidip gelen testere ve zemindeki dikenler (Seviye 3)}{0.6}
+\gorsel{ekran4_yenilik.png}{Başlangıç projesine eklediğim yenilik: yapay zekâ ile üretilen Level\_02 $\rightarrow$ Level\_03 geçiş videosundan bir kare}
+
+% ============================================================
+\section{Oynanış Videosu}\label{sec:video}
+
+\textbf{Video bağlantısı (Teams):} \href{https://medipoledutr.sharepoint.com/:f:/r/sites/mebis.262786git3116371/Shared\%20Documents/General/Vize.Teslim/Feruza\%20Annaberdiyeva?d=w71255ec3dc97450a8038e0573d334935&csf=1&web=1&e=aoEtGV}{Vize.Teslim / Feruza Annaberdiyeva klasörü (Teams)}
+
+\textbf{Videoda gösterilenler:}
+\begin{itemize}
+  \item Karakter hareketleri (koşma, zıplama, çift zıplama)
+  \item Animasyonlu tuzaklar ve hareketli öğeler (üç seviyede)
+  \item Jeton toplama, skor ve yarım kalp can sistemi
+  \item Bekçi Kurt: devriye, kozalak atışı ve üstüne zıplayarak ezme; alev menfezi
+  \item Hareketli arka planlar
+  \item Bölüm geçişi (kapı, geçiş videosu ve bitiş videosu)
+  \item Kendi eklediğim yenilikler (Bölüm~\ref{sec:degisiklik})
+\end{itemize}
+
+\textbf{Videonun hangi sürümü gösterdiği:} 4 Kasım 2026 tarihli beta sürümü (Godot 4.7).
+Bu video; başlangıç menüsünü, hikâye slaytlarını, bölüm müziklerini, can kalbini ve sonradan uzatılan
+Level\_02 / Level\_03 sonlarını göstermez. Bu öğeler videodan sonra eklendi.
+
+% ============================================================
+\section{Kaynaklar}
+\begin{itemize}
+  \item Platformer 2D Starter Kit (Games2Play Studios) ve Kenney.nl platform paketi: başlangıç projesi; Kenney varlıkları CC0 lisanslıdır (kenney.nl).
+  \item Tilki ve kurt spritesheet'leri, kozalak, sonbahar tilesheet'i, Level\_02 $\rightarrow$ Level\_03 geçiş videosu ve Level\_03 bitiş videosu: Cursor'ın görsel ve video üretim araçlarıyla yapay zekâ ile üretilmiş, kendi projem için kullanılmıştır.
+  \item Kuş (\texttt{bird.png}) ve yaprak (\texttt{leaf.png}) görselleri: Python (PIL) ile kodla çizilmiştir.
+  \item Arka plan görselleri (\texttt{bg\_level1\_sky.jpg}, \texttt{bg\_level2\_desert.jpg}, \texttt{bg\_level3\_autumn.jpg}): yapay zekâ ile üretilmiş, kendi projem için kullanılmıştır; harici lisans kısıtı yoktur.
+  \item Menü arka planı (\texttt{menu\_background.jpg}): yapay zekâ ile üretilmiştir.
+  \item \texttt{level2\_sand.png}: Kenney kum karosunun turuncu-sarıya boyanmış kopyasıdır. Özgün tilesheet değiştirilmedi; Seviye 1 aynı karoları kullanmaya devam eder.
+  \item Müzik ve kısa sesler (menü, üç bölüm, tilki, kurt, kozalak, tuzak, kalp, kuş, rüzgâr, yaprak, hikâye): Python ile üretilmiş özgün seslerdir; hazır bir parçadan kopyalanmamıştır.
+  \item Yazı tipi Nunito Regular: SIL Open Font License (\texttt{Nunito-OFL.txt}). Oyun içi sayaçtaki Star Choco ve başlangıçtaki dört ses efekti başlangıç projesindendir.
+\end{itemize}
+
+\end{document}

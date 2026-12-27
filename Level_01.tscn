@@ -1,0 +1,392 @@
+[gd_scene format=4 uid="uid://cjanwm3sy2x37"]
+
+[ext_resource type="PackedScene" uid="uid://cyti38f0lagf2" path="res://Scenes/Prefabs/LevelFinishDoor.tscn" id="1_door"]
+[ext_resource type="PackedScene" uid="uid://w7m6tehvvy3g" path="res://Scenes/Prefabs/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" uid="uid://bfmh3fm2de78o" path="res://Scenes/Prefabs/Coin.tscn" id="3_coin"]
+[ext_resource type="Texture2D" uid="uid://jaegp53ccc7w" path="res://Assets/Spritesheet/platformPack_tilesheet.png" id="5_tiles"]
+[ext_resource type="Script" uid="uid://domyi75bwl5ad" path="res://Scripts/GameUI.gd" id="6_ui"]
+[ext_resource type="Texture2D" uid="uid://clreg520jah1j" path="res://Assets/platformPack_item008.png" id="7_item"]
+[ext_resource type="FontFile" uid="uid://qgc4vi5osk7v" path="res://Assets/Fonts/Star Choco.ttf" id="8_font"]
+[ext_resource type="PackedScene" path="res://Scenes/Prefabs/SpikeTrap.tscn" id="9_spike"]
+[ext_resource type="Texture2D" path="res://Assets/Backgrounds/bg_level1_sky.jpg" id="12_bg"]
+[ext_resource type="PackedScene" uid="uid://bjb3dx2x4bocm" path="res://Scenes/Levels/Level_02.tscn" id="10_next"]
+[ext_resource type="Script" path="res://Scripts/BackgroundDrift.gd" id="20_drift"]
+[ext_resource type="Texture2D" uid="uid://dxp77wq60c2rr" path="res://Assets/Textures/CloudTexture.png" id="21_cloud"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/bird.png" id="22_bird"]
+[ext_resource type="Script" path="res://Scripts/LevelAmbience.gd" id="23_amb"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_traps"]
+texture = ExtResource("5_tiles")
+texture_region_size = Vector2i(64, 64)
+0:5/0 = 0
+0:5/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, 0, 16, 0, 32, 32, -32, 32)
+
+[sub_resource type="TileSet" id="TileSet_traps"]
+tile_size = Vector2i(64, 64)
+physics_layer_0/collision_layer = 1
+sources/0 = SubResource("TileSetAtlasSource_traps")
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ground"]
+texture = ExtResource("5_tiles")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, 32, 32, 32, 32, -32, -32, -32)
+1:0/0 = 0
+1:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, 32, 32, 32, 32, -32, -32, -32)
+2:0/0 = 0
+2:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, 32, 32, 32, 32, -32, -32, -32)
+3:0/0 = 0
+3:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, 32, 32, 32, 32, -32, -32, -32)
+0:1/0 = 0
+0:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, 32, 32, 32, 32, -32, -32, -32)
+1:1/0 = 0
+1:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, 32, 32, 32, 32, -32, -32, -32)
+2:1/0 = 0
+2:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, 32, 32, 32, 32, -32, -32, -32)
+3:1/0 = 0
+3:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, 32, 32, 32, 32, -32, -32, -32)
+3:3/0 = 0
+3:3/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, 32, 32, 32, 32, -32, -32, -32)
+3:4/0 = 0
+3:4/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, 32, 32, 32, 32, -32, -32, -32)
+4:5/0 = 0
+4:5/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, 32, 32, 32, 32, -32, -32, -32)
+0:2/0 = 0
+0:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 16, -32, 16)
+0:2/0/physics_layer_0/polygon_0/one_way = true
+1:2/0 = 0
+1:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 16, -32, 16)
+1:2/0/physics_layer_0/polygon_0/one_way = true
+2:2/0 = 0
+2:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 16, -32, 16)
+2:2/0/physics_layer_0/polygon_0/one_way = true
+
+[sub_resource type="TileSet" id="TileSet_ground"]
+tile_size = Vector2i(64, 64)
+physics_layer_0/collision_layer = 1
+sources/0 = SubResource("TileSetAtlasSource_ground")
+
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_decor"]
+texture = ExtResource("5_tiles")
+texture_region_size = Vector2i(64, 64)
+0:4/0 = 0
+1:4/0 = 0
+2:4/0 = 0
+2:5/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_decor"]
+tile_size = Vector2i(64, 64)
+sources/0 = SubResource("TileSetAtlasSource_decor")
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bird1"]
+atlas = ExtResource("22_bird")
+region = Rect2(0, 0, 11, 5)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bird2"]
+atlas = ExtResource("22_bird")
+region = Rect2(11, 0, 11, 5)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_bird"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bird1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bird2")
+}],
+"loop": true,
+"name": &"fly",
+"speed": 4.0
+}]
+
+[node name="Level_01" type="Node2D"]
+
+[node name="ParallaxBackground" type="ParallaxBackground" parent="."]
+
+[node name="ParallaxLayer" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_scale = Vector2(0.15, 0)
+motion_mirroring = Vector2(1331, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/ParallaxLayer"]
+position = Vector2(0, -94)
+scale = Vector2(1.3, 1.3)
+texture = ExtResource("12_bg")
+centered = false
+
+[node name="Clouds" type="ParallaxLayer" parent="ParallaxBackground"]
+script = ExtResource("20_drift")
+motion_scale = Vector2(0.25, 0)
+motion_mirroring = Vector2(1600, 0)
+drift_speed = 12.0
+
+[node name="CloudA0" type="Sprite2D" parent="ParallaxBackground/Clouds"]
+modulate = Color(1, 1, 1, 0.55)
+position = Vector2(174, 98)
+scale = Vector2(2.2, 1.1)
+texture = ExtResource("21_cloud")
+
+[node name="CloudA1" type="Sprite2D" parent="ParallaxBackground/Clouds"]
+modulate = Color(1, 1, 1, 0.55)
+position = Vector2(220, 84)
+scale = Vector2(3.0, 1.7)
+texture = ExtResource("21_cloud")
+
+[node name="CloudA2" type="Sprite2D" parent="ParallaxBackground/Clouds"]
+modulate = Color(1, 1, 1, 0.55)
+position = Vector2(270, 98)
+scale = Vector2(2.1, 1.0)
+texture = ExtResource("21_cloud")
+
+[node name="CloudB0" type="Sprite2D" parent="ParallaxBackground/Clouds"]
+modulate = Color(1, 1, 1, 0.45)
+position = Vector2(714, 178)
+scale = Vector2(2.2, 1.1)
+texture = ExtResource("21_cloud")
+
+[node name="CloudB1" type="Sprite2D" parent="ParallaxBackground/Clouds"]
+modulate = Color(1, 1, 1, 0.45)
+position = Vector2(760, 164)
+scale = Vector2(3.0, 1.7)
+texture = ExtResource("21_cloud")
+
+[node name="CloudB2" type="Sprite2D" parent="ParallaxBackground/Clouds"]
+modulate = Color(1, 1, 1, 0.45)
+position = Vector2(810, 178)
+scale = Vector2(2.1, 1.0)
+texture = ExtResource("21_cloud")
+
+[node name="CloudC0" type="Sprite2D" parent="ParallaxBackground/Clouds"]
+modulate = Color(1, 1, 1, 0.5)
+position = Vector2(1234, 78)
+scale = Vector2(2.2, 1.1)
+texture = ExtResource("21_cloud")
+
+[node name="CloudC1" type="Sprite2D" parent="ParallaxBackground/Clouds"]
+modulate = Color(1, 1, 1, 0.5)
+position = Vector2(1280, 64)
+scale = Vector2(3.0, 1.7)
+texture = ExtResource("21_cloud")
+
+[node name="CloudC2" type="Sprite2D" parent="ParallaxBackground/Clouds"]
+modulate = Color(1, 1, 1, 0.5)
+position = Vector2(1330, 78)
+scale = Vector2(2.1, 1.0)
+texture = ExtResource("21_cloud")
+
+[node name="Birds" type="ParallaxLayer" parent="ParallaxBackground"]
+script = ExtResource("20_drift")
+motion_scale = Vector2(0.4, 0)
+motion_mirroring = Vector2(1900, 0)
+drift_speed = 45.0
+
+[node name="Bird1" type="AnimatedSprite2D" parent="ParallaxBackground/Birds"]
+texture_filter = 1
+position = Vector2(300, 120)
+scale = Vector2(4, 4)
+sprite_frames = SubResource("SpriteFrames_bird")
+autoplay = "fly"
+frame_progress = 0.0
+
+[node name="Bird2" type="AnimatedSprite2D" parent="ParallaxBackground/Birds"]
+texture_filter = 1
+position = Vector2(860, 190)
+scale = Vector2(4, 4)
+sprite_frames = SubResource("SpriteFrames_bird")
+autoplay = "fly"
+frame_progress = 0.35
+
+[node name="Bird3" type="AnimatedSprite2D" parent="ParallaxBackground/Birds"]
+texture_filter = 1
+position = Vector2(1480, 100)
+scale = Vector2(4, 4)
+sprite_frames = SubResource("SpriteFrames_bird")
+autoplay = "fly"
+frame_progress = 0.7
+
+[node name="LevelFinishDoor" parent="." instance=ExtResource("1_door")]
+z_index = 1
+position = Vector2(1824, 400)
+next_scene = ExtResource("10_next")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+z_index = 1
+position = Vector2(150, 318)
+
+[node name="Camera2D" type="Camera2D" parent="Player"]
+position = Vector2(16, 36)
+limit_left = 0
+limit_right = 1920
+limit_bottom = 705
+limit_smoothed = true
+position_smoothing_enabled = true
+drag_horizontal_enabled = true
+drag_vertical_enabled = true
+drag_left_margin = 0.4
+drag_top_margin = 0.4
+drag_right_margin = 0.4
+drag_bottom_margin = 0.4
+editor_draw_limits = true
+editor_draw_drag_margin = true
+
+[node name="Coins" type="Node2D" parent="."]
+
+[node name="Coin" parent="Coins" instance=ExtResource("3_coin")]
+position = Vector2(544, 270)
+
+[node name="Coin2" parent="Coins" instance=ExtResource("3_coin")]
+position = Vector2(1184, 330)
+
+[node name="Coin3" parent="Coins" instance=ExtResource("3_coin")]
+position = Vector2(1440, 300)
+
+[node name="Coin4" parent="Coins" instance=ExtResource("3_coin")]
+position = Vector2(1632, 330)
+
+[node name="SpikeTraps" type="Node2D" parent="."]
+
+[node name="SpikeTrap" parent="SpikeTraps" instance=ExtResource("9_spike")]
+position = Vector2(864, 416)
+
+[node name="SpikeTrap2" parent="SpikeTraps" instance=ExtResource("9_spike")]
+position = Vector2(1440, 416)
+hidden_time = 1.5
+start_delay = 0.5
+
+[node name="Level" type="Node2D" parent="."]
+
+[node name="Decor" type="TileMapLayer" parent="Level"]
+z_index = -1
+use_parent_material = true
+tile_map_data = PackedByteArray("AAABAAYAAAAAAAQAAAACAAYAAAABAAQAAAAEAAYAAAACAAUAAAALAAYAAAACAAUAAAAQAAYAAAACAAUAAAAVAAYAAAACAAUAAAAaAAYAAAACAAUAAAA=")
+tile_set = SubResource("TileSet_decor")
+
+[node name="Ground" type="TileMapLayer" parent="Level"]
+use_parent_material = true
+tile_map_data = PackedByteArray("AAD//wAAAAADAAQAAAAdAAAAAAADAAQAAAD//wEAAAADAAQAAAAdAAEAAAADAAQAAAD//wIAAAADAAQAAAAdAAIAAAADAAQAAAD//wMAAAADAAQAAAAdAAMAAAADAAQAAAD//wQAAAADAAQAAAAdAAQAAAADAAQAAAD//wUAAAADAAQAAAAdAAUAAAADAAQAAAD//wYAAAADAAQAAAAdAAYAAAADAAQAAAD//wcAAAADAAQAAAAdAAcAAAADAAQAAAD//wgAAAADAAQAAAAdAAgAAAADAAQAAAD//wkAAAADAAQAAAAdAAkAAAADAAQAAAD//woAAAADAAQAAAAdAAoAAAADAAQAAAAAAAcAAAAAAAAAAAAAAAgAAAADAAAAAAAAAAkAAAADAAAAAAAAAAoAAAADAAAAAAABAAcAAAAAAAAAAAABAAgAAAADAAAAAAABAAkAAAADAAAAAAABAAoAAAADAAAAAAACAAcAAAAAAAAAAAACAAgAAAADAAAAAAACAAkAAAADAAAAAAACAAoAAAADAAAAAAADAAcAAAAAAAAAAAADAAgAAAADAAAAAAADAAkAAAADAAAAAAADAAoAAAADAAAAAAAEAAcAAAAAAAAAAAAEAAgAAAADAAAAAAAEAAkAAAADAAAAAAAEAAoAAAADAAAAAAAFAAcAAAAAAAAAAAAFAAgAAAADAAAAAAAFAAkAAAADAAAAAAAFAAoAAAADAAAAAAAGAAcAAAAAAAAAAAAGAAgAAAADAAAAAAAGAAkAAAADAAAAAAAGAAoAAAADAAAAAAAHAAYAAAADAAMAAAAHAAcAAAADAAMAAAAHAAgAAAADAAMAAAAHAAkAAAADAAMAAAAHAAoAAAADAAMAAAAIAAUAAAADAAMAAAAIAAYAAAADAAMAAAAIAAcAAAADAAMAAAAIAAgAAAADAAMAAAAIAAkAAAADAAMAAAAIAAoAAAADAAMAAAAJAAYAAAADAAMAAAAJAAcAAAADAAMAAAAJAAgAAAADAAMAAAAJAAkAAAADAAMAAAAJAAoAAAADAAMAAAAKAAcAAAABAAAAAAAKAAgAAAADAAAAAAAKAAkAAAADAAAAAAAKAAoAAAADAAAAAAALAAcAAAABAAAAAAALAAgAAAADAAAAAAALAAkAAAADAAAAAAALAAoAAAADAAAAAAAMAAcAAAABAAAAAAAMAAgAAAADAAAAAAAMAAkAAAADAAAAAAAMAAoAAAADAAAAAAANAAcAAAABAAAAAAANAAgAAAADAAAAAAANAAkAAAADAAAAAAANAAoAAAADAAAAAAAOAAcAAAABAAAAAAAOAAgAAAADAAAAAAAOAAkAAAADAAAAAAAOAAoAAAADAAAAAAAPAAcAAAABAAAAAAAPAAgAAAADAAAAAAAPAAkAAAADAAAAAAAPAAoAAAADAAAAAAAQAAcAAAABAAAAAAAQAAgAAAADAAAAAAAQAAkAAAADAAAAAAAQAAoAAAADAAAAAAARAAoAAAADAAAAAAASAAoAAAADAAAAAAATAAoAAAADAAAAAAASAAYAAAABAAIAAAAUAAcAAAACAAAAAAAUAAgAAAADAAEAAAAUAAkAAAADAAEAAAAUAAoAAAADAAEAAAAVAAcAAAACAAAAAAAVAAgAAAADAAEAAAAVAAkAAAADAAEAAAAVAAoAAAADAAEAAAAWAAcAAAACAAAAAAAWAAgAAAADAAEAAAAWAAkAAAADAAEAAAAWAAoAAAADAAEAAAAXAAcAAAACAAAAAAAXAAgAAAADAAEAAAAXAAkAAAADAAEAAAAXAAoAAAADAAEAAAAYAAcAAAACAAAAAAAYAAgAAAADAAEAAAAYAAkAAAADAAEAAAAYAAoAAAADAAEAAAAZAAcAAAACAAAAAAAZAAgAAAADAAEAAAAZAAkAAAADAAEAAAAZAAoAAAADAAEAAAAaAAcAAAACAAAAAAAaAAgAAAADAAEAAAAaAAkAAAADAAEAAAAaAAoAAAADAAEAAAAbAAcAAAACAAAAAAAbAAgAAAADAAEAAAAbAAkAAAADAAEAAAAbAAoAAAADAAEAAAAcAAcAAAACAAAAAAAcAAgAAAADAAEAAAAcAAkAAAADAAEAAAAcAAoAAAADAAEAAAAZAAYAAAADAAQAAAA=")
+tile_set = SubResource("TileSet_ground")
+
+[node name="Traps" type="TileMapLayer" parent="Level" groups=["Traps"]]
+use_parent_material = true
+tile_map_data = PackedByteArray("AAARAAkAAAAAAAUAAAASAAkAAAAAAAUAAAATAAkAAAAAAAUAAAA=")
+tile_set = SubResource("TileSet_traps")
+
+[node name="SpawnPoint" type="Marker2D" parent="Level"]
+unique_name_in_owner = true
+position = Vector2(174, 383)
+
+[node name="WarningSign" type="Node2D" parent="."]
+position = Vector2(736, 448)
+
+[node name="Post" type="Polygon2D" parent="WarningSign"]
+color = Color(0.35, 0.3, 0.25, 1)
+polygon = PackedVector2Array(-3, -28, 3, -28, 3, 0, -3, 0)
+
+[node name="Border" type="Polygon2D" parent="WarningSign"]
+color = Color(0.1, 0.09, 0.07, 1)
+polygon = PackedVector2Array(-38, -124, 38, -124, 38, -28, -38, -28)
+
+[node name="Yellow" type="Polygon2D" parent="WarningSign"]
+color = Color(0.99, 0.78, 0.12, 1)
+polygon = PackedVector2Array(-35, -121, 35, -121, 35, -31, -35, -31)
+
+[node name="Frame" type="Polygon2D" parent="WarningSign"]
+color = Color(0.1, 0.09, 0.07, 1)
+polygon = PackedVector2Array(-31, -117, 31, -117, 31, -35, -31, -35)
+
+[node name="Face" type="Polygon2D" parent="WarningSign"]
+color = Color(0.99, 0.78, 0.12, 1)
+polygon = PackedVector2Array(-29, -115, 29, -115, 29, -37, -29, -37)
+
+[node name="SpikeBar" type="Polygon2D" parent="WarningSign"]
+color = Color(0.1, 0.09, 0.07, 1)
+polygon = PackedVector2Array(-27, -45, 27, -45, 27, -42, -27, -42)
+
+[node name="Spike1" type="Polygon2D" parent="WarningSign"]
+color = Color(0.1, 0.09, 0.07, 1)
+polygon = PackedVector2Array(-27.0, -45, -20.25, -57, -13.5, -45)
+
+[node name="Spike2" type="Polygon2D" parent="WarningSign"]
+color = Color(0.1, 0.09, 0.07, 1)
+polygon = PackedVector2Array(-13.5, -45, -6.75, -57, 0.0, -45)
+
+[node name="Spike3" type="Polygon2D" parent="WarningSign"]
+color = Color(0.1, 0.09, 0.07, 1)
+polygon = PackedVector2Array(0.0, -45, 6.75, -57, 13.5, -45)
+
+[node name="Spike4" type="Polygon2D" parent="WarningSign"]
+color = Color(0.1, 0.09, 0.07, 1)
+polygon = PackedVector2Array(13.5, -45, 20.25, -57, 27.0, -45)
+
+[node name="Text" type="Label" parent="WarningSign"]
+offset_left = -29.0
+offset_top = -115.0
+offset_right = 29.0
+offset_bottom = -58.0
+theme_override_colors/font_color = Color(0.1, 0.09, 0.07, 1)
+theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("8_font")
+theme_override_font_sizes/font_size = 14
+text = "ROAD\nSPIKES\nAHEAD"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Ambience" type="Node" parent="."]
+script = ExtResource("23_amb")
+
+[node name="TutorialText" type="Node2D" parent="."]
+
+[node name="Movement" type="Label" parent="TutorialText"]
+offset_left = 96.0
+offset_top = 150.0
+offset_right = 532.0
+offset_bottom = 234.0
+theme_override_colors/font_color = Color(0.910156, 0.730469, 0, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 10
+theme_override_fonts/font = ExtResource("8_font")
+theme_override_font_sizes/font_size = 32
+text = "A & D To Move\nSpacebar or W To Jump"
+
+[node name="UserInterface" type="CanvasLayer" parent="."]
+
+[node name="GameUI" type="Control" parent="UserInterface"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("6_ui")
+
+[node name="Score" type="Control" parent="UserInterface/GameUI"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="ScoreTexture" type="TextureRect" parent="UserInterface/GameUI/Score"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 116.0
+offset_bottom = 116.0
+texture = ExtResource("7_item")
+stretch_mode = 4
+
+[node name="ScoreLabel" type="Label" parent="UserInterface/GameUI/Score"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 104.0
+offset_top = 42.0
+offset_right = 148.0
+offset_bottom = 84.0
+theme_override_colors/font_color = Color(0.910156, 0.730469, 0, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 10
+theme_override_fonts/font = ExtResource("8_font")
+theme_override_font_sizes/font_size = 32
+text = "x 0"

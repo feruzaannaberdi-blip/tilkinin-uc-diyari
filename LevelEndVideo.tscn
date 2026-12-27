@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/LevelEndVideo.gd" id="1_video"]
+[ext_resource type="VideoStream" path="res://Assets/Video/level2_to_level3.ogv" id="2_stream"]
+
+[node name="LevelEndVideo" type="CanvasLayer"]
+process_mode = 3
+layer = 100
+script = ExtResource("1_video")
+
+[node name="Background" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="VideoStreamPlayer" type="VideoStreamPlayer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stream = ExtResource("2_stream")
+autoplay = true
+expand = true

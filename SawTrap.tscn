@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/SawTrap.gd" id="1_saw"]
+[ext_resource type="Texture2D" uid="uid://jaegp53ccc7w" path="res://Assets/Spritesheet/platformPack_tilesheet.png" id="2_tiles"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_saw"]
+radius = 26.0
+
+[node name="SawTrap" type="AnimatableBody2D" groups=["Traps"]]
+script = ExtResource("1_saw")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_tiles")
+region_enabled = true
+region_rect = Rect2(64, 320, 64, 64)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_saw")
