@@ -1,0 +1,45 @@
+[gd_scene format=3 uid="uid://cxxqlxiwxcjlk"]
+
+[ext_resource type="Script" uid="uid://bthj2smwuus28" path="res://Scenes/end_screen.gd" id="1_1gwaw"]
+[ext_resource type="Texture2D" uid="uid://bg7cpw3c18grd" path="res://Assets/Backgrounds/end_screen.jpeg" id="1_f2mtv"]
+
+[node name="EndScreen" type="Control" unique_id=916905650]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_1gwaw")
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=209366509]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_f2mtv")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="AnaMenuButton" type="Button" parent="." unique_id=1140257404]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 0
+offset_left = 389.0
+offset_top = 461.0
+offset_right = 565.0
+offset_bottom = 507.0
+mouse_default_cursor_shape = 2
+
+[node name="TekrarOynaButton" type="Button" parent="." unique_id=1820296378]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 0
+offset_left = 586.0
+offset_top = 458.0
+offset_right = 763.0
+offset_bottom = 509.0
+mouse_default_cursor_shape = 2
+
+[connection signal="pressed" from="AnaMenuButton" to="." method="_on_ana_menu_button_pressed"]
+[connection signal="pressed" from="TekrarOynaButton" to="." method="_on_tekrar_oyna_button_pressed"]
